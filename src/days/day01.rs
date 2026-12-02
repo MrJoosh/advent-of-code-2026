@@ -1,4 +1,6 @@
-use anyhow::{Result, bail};
+use std::collections::HashMap;
+
+use anyhow::Result;
 
 use crate::solution::Solution;
 
@@ -13,12 +15,48 @@ impl Solution for Day01 {
         Ok(raw.trim().to_owned())
     }
 
-    fn part1(_input: &Self::Input) -> Result<Self::Output> {
-        bail!("day 01 part 1 is not implemented yet")
+    fn part1(input: &Self::Input) -> Result<Self::Output> {
+        let mut counts: HashMap<u64, u64> = HashMap::new();
+        for s in input.split('\n') {
+            let i: u64 = s.parse()?;
+            match counts.get_mut(&i) {
+                Some(count) => *count += 1,
+                None => {
+                    counts.insert(i, 1);
+                }
+            }
+        }
+        let mut counts_vec: Vec<(u64, u64)> = counts.iter().map(|(&p, &c)| (p, c)).collect();
+        counts_vec.sort_unstable_by(|(a_sup, a_cnt), (b_sup, b_cnt)| {
+            if a_cnt == b_cnt {
+                a_sup.cmp(b_sup)
+            } else {
+                b_cnt.cmp(a_cnt)
+            }
+        });
+        Ok(counts_vec[0].0 * counts_vec[1].0 * counts_vec[2].0)
     }
 
-    fn part2(_input: &Self::Input) -> Result<Self::Output> {
-        bail!("day 01 part 2 is not implemented yet")
+    fn part2(input: &Self::Input) -> Result<Self::Output> {
+        let mut counts: HashMap<u64, u64> = HashMap::new();
+        for s in input.split('\n') {
+            let i: u64 = s.parse()?;
+            match counts.get_mut(&i) {
+                Some(count) => *count += 1,
+                None => {
+                    counts.insert(i, 1);
+                }
+            }
+        }
+        let mut counts_vec: Vec<(u64, u64)> = counts.iter().map(|(&p, &c)| (p, c)).collect();
+        counts_vec.sort_unstable_by(|(a_sup, a_cnt), (b_sup, b_cnt)| {
+            if a_cnt == b_cnt {
+                a_sup.cmp(b_sup)
+            } else {
+                a_cnt.cmp(b_cnt)
+            }
+        });
+        Ok(counts_vec[0].0 * counts_vec[1].0 * counts_vec[2].0)
     }
 }
 
@@ -32,13 +70,13 @@ mod tests {
     #[ignore = "implement day 01 before running this"]
     fn part1_sample() {
         let input = Day01::parse(SAMPLE).unwrap();
-        assert_eq!(Day01::part1(&input).unwrap(), 0);
+        assert_eq!(Day01::part1(&input).unwrap(), 76923790);
     }
 
     #[test]
     #[ignore = "implement day 01 before running this"]
     fn part2_sample() {
         let input = Day01::parse(SAMPLE).unwrap();
-        assert_eq!(Day01::part2(&input).unwrap(), 0);
+        assert_eq!(Day01::part2(&input).unwrap(), 117046800);
     }
 }
