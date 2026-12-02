@@ -18,7 +18,7 @@ impl Solution for Day02 {
         let mut curr: usize = 0;
         let mut total: u64 = 0;
         for s in input.split("") {
-            if s == "" {
+            if s.is_empty() {
                 continue;
             }
             let new = pattern.find(s).unwrap();
@@ -89,16 +89,14 @@ mod tests {
     const SAMPLE: &str = include_str!("../../inputs/samples/day02.txt");
 
     #[test]
-    #[ignore = "implement day 02 before running this"]
     fn part1_sample() {
         let input = Day02::parse(SAMPLE).unwrap();
-        assert_eq!(Day02::part1(&input).unwrap(), 0);
+        assert_eq!(Day02::part1(&input).unwrap(), 30);
     }
 
     #[test]
-    #[ignore = "implement day 02 before running this"]
     fn part2_sample() {
-        let input = Day02::parse(SAMPLE).unwrap();
-        assert_eq!(Day02::part2(&input).unwrap(), 0);
+        let input = Day02::parse("groovyyoyo").unwrap();
+        assert_eq!(Day02::part2(&input).unwrap(), 55);
     }
 }
