@@ -17,6 +17,20 @@ tests/registry.rs      checks all 25 days are wired up
 benches/days.rs        optional criterion benchmarks
 ```
 
+## Getting your session token
+
+Inputs are served only to a logged-in Advent of Code session:
+
+1. Sign in at <https://adventofcode.com>.
+2. Open your browser's developer tools.
+3. Go to **Application → Storage → Cookies → `https://adventofcode.com`**
+   (Firefox: **Storage → Cookies**).
+4. Copy the value of the `session` cookie.
+5. Put it in `.env` as `AOC_SESSION=...`, or export it in your shell.
+
+Treat it like a password: it grants access to your account. `.env` is gitignored,
+so never commit the real value or paste it into an issue.
+
 ## Commands
 
 ```bash

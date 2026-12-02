@@ -24,7 +24,7 @@ fi
 file=$(printf 'inputs/day%02d.txt' "$day")
 curl --fail --silent --show-error \
   --cookie "session=$AOC_SESSION" \
-  "https://adventofcode.com/2026/day/$day" \
+  "https://adventofcode.com/2026/day/$day/input" \
   --output "$file"
 
 echo "wrote $file"
