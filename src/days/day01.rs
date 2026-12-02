@@ -67,16 +67,14 @@ mod tests {
     const SAMPLE: &str = include_str!("../../inputs/samples/day01.txt");
 
     #[test]
-    #[ignore = "implement day 01 before running this"]
     fn part1_sample() {
         let input = Day01::parse(SAMPLE).unwrap();
-        assert_eq!(Day01::part1(&input).unwrap(), 76923790);
+        assert_eq!(Day01::part1(&input).unwrap(), 186276);
     }
 
     #[test]
-    #[ignore = "implement day 01 before running this"]
     fn part2_sample() {
         let input = Day01::parse(SAMPLE).unwrap();
-        assert_eq!(Day01::part2(&input).unwrap(), 117046800);
+        assert_eq!(Day01::part2(&input).unwrap(), 193050);
     }
 }
