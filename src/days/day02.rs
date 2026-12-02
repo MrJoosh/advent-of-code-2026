@@ -13,8 +13,23 @@ impl Solution for Day02 {
         Ok(raw.trim().to_owned())
     }
 
-    fn part1(_input: &Self::Input) -> Result<Self::Output> {
-        bail!("day 02 part 1 is not implemented yet")
+    fn part1(input: &Self::Input) -> Result<Self::Output> {
+        let pattern = "roygbv";
+        let mut curr: usize = 0;
+        let mut total: u64 = 0;
+        for s in input.split("") {
+            if s == "" {
+                continue;
+            }
+            let new = pattern.find(s).unwrap();
+            let mut steps: i64 = new as i64 - curr as i64;
+            if new <= curr {
+                steps += 6;
+            }
+            total += steps as u64;
+            curr = new;
+        }
+        Ok(total)
     }
 
     fn part2(_input: &Self::Input) -> Result<Self::Output> {
