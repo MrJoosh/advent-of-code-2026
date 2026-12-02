@@ -1,0 +1,19 @@
+[package]
+name = "aoc2026"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+# Add helpers like `itertools` or `winnow` here when a day actually needs them.
+
+[dev-dependencies]
+criterion = "0.5"
+
+[[bench]]
+name = "days"
+harness = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
