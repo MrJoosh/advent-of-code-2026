@@ -1,4 +1,4 @@
-use anyhow::{Result, bail};
+use anyhow::Result;
 
 use crate::solution::Solution;
 
@@ -13,12 +13,72 @@ impl Solution for Day02 {
         Ok(raw.trim().to_owned())
     }
 
-    fn part1(_input: &Self::Input) -> Result<Self::Output> {
-        bail!("day 02 part 1 is not implemented yet")
+    fn part1(input: &Self::Input) -> Result<Self::Output> {
+        let pattern = "roygbv";
+        let mut curr: usize = 0;
+        let mut total: u64 = 0;
+        for s in input.split("") {
+            if s == "" {
+                continue;
+            }
+            let new = pattern.find(s).unwrap();
+            let mut steps: i64 = new as i64 - curr as i64;
+            if new <= curr {
+                steps += 6;
+            }
+            total += steps as u64;
+            curr = new;
+        }
+        Ok(total)
     }
 
-    fn part2(_input: &Self::Input) -> Result<Self::Output> {
-        bail!("day 02 part 2 is not implemented yet")
+    fn part2(input: &Self::Input) -> Result<Self::Output> {
+        // let input = "groovyyoyo";
+        let prog: Vec<&str> = input.split("").collect();
+        let mut as_nums = prog
+            .iter()
+            .map(|x| {
+                if x == &"r" {
+                    6
+                } else if x == &"o" {
+                    1
+                } else if x == &"y" {
+                    2
+                } else if x == &"g" {
+                    3
+                } else if x == &"b" {
+                    4
+                } else if x == &"v" {
+                    5
+                } else {
+                    7
+                }
+            })
+            .collect::<Vec<i32>>();
+        as_nums.sort_unstable_by(|a, b| b.cmp(a));
+        let ordered = as_nums
+            .iter()
+            .map(|x| {
+                if x == &6 {
+                    "r"
+                } else if x == &1 {
+                    "o"
+                } else if x == &2 {
+                    "y"
+                } else if x == &3 {
+                    "g"
+                } else if x == &4 {
+                    "b"
+                } else if x == &5 {
+                    "v"
+                } else {
+                    ""
+                }
+            })
+            .collect::<Vec<&str>>()
+            .join("");
+        // println!("{}", ordered);
+        Day02::part1(&ordered)
     }
 }
 
