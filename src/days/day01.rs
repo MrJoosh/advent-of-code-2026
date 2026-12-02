@@ -1,63 +1,67 @@
 use std::collections::HashMap;
 
-use anyhow::Result;
+use anyhow::{Context, Result, bail};
 
 use crate::solution::Solution;
 
-/// Day 01 scaffold. Replace the types and bodies when you start the puzzle.
+/// Day 01: Dusty Shed
 pub struct Day01;
 
 impl Solution for Day01 {
-    type Input = String;
-    type Output = u64;
+    type Input = Vec<u64>;
+    type Output = u128;
 
     fn parse(raw: &str) -> Result<Self::Input> {
-        Ok(raw.trim().to_owned())
+        raw.trim()
+            .lines()
+            .map(|line| {
+                line.parse::<u64>()
+                    .with_context(|| format!("could not parse {line:?} as u64"))
+            })
+            .collect()
     }
 
     fn part1(input: &Self::Input) -> Result<Self::Output> {
-        let mut counts: HashMap<u64, u64> = HashMap::new();
-        for s in input.split('\n') {
-            let i: u64 = s.parse()?;
-            match counts.get_mut(&i) {
-                Some(count) => *count += 1,
-                None => {
-                    counts.insert(i, 1);
-                }
-            }
-        }
-        let mut counts_vec: Vec<(u64, u64)> = counts.iter().map(|(&p, &c)| (p, c)).collect();
-        counts_vec.sort_unstable_by(|(a_sup, a_cnt), (b_sup, b_cnt)| {
-            if a_cnt == b_cnt {
-                a_sup.cmp(b_sup)
-            } else {
-                b_cnt.cmp(a_cnt)
-            }
-        });
-        Ok(counts_vec[0].0 * counts_vec[1].0 * counts_vec[2].0)
+        product_of_three(input, Rank::MostCommon)
     }
 
     fn part2(input: &Self::Input) -> Result<Self::Output> {
-        let mut counts: HashMap<u64, u64> = HashMap::new();
-        for s in input.split('\n') {
-            let i: u64 = s.parse()?;
-            match counts.get_mut(&i) {
-                Some(count) => *count += 1,
-                None => {
-                    counts.insert(i, 1);
-                }
-            }
-        }
-        let mut counts_vec: Vec<(u64, u64)> = counts.iter().map(|(&p, &c)| (p, c)).collect();
-        counts_vec.sort_unstable_by(|(a_sup, a_cnt), (b_sup, b_cnt)| {
-            if a_cnt == b_cnt {
-                a_sup.cmp(b_sup)
-            } else {
-                a_cnt.cmp(b_cnt)
-            }
-        });
-        Ok(counts_vec[0].0 * counts_vec[1].0 * counts_vec[2].0)
+        product_of_three(input, Rank::LeastCommon)
     }
+}
+
+enum Rank {
+    MostCommon,
+    LeastCommon,
+}
+
+fn value_counts(input: &[u64]) -> Vec<(u64, u64)> {
+    let mut counts: HashMap<u64, u64> = HashMap::new();
+    for &value in input {
+        *counts.entry(value).or_default() += 1;
+    }
+    counts.into_iter().collect()
+}
+
+fn product_of_three(input: &[u64], rank: Rank) -> Result<u128> {
+    let mut counts_vec = value_counts(input);
+    match rank {
+        Rank::MostCommon => {
+            counts_vec.sort_unstable_by(|(value_a, count_a), (value_b, count_b)| {
+                count_b.cmp(count_a).then(value_a.cmp(value_b))
+            })
+        }
+        Rank::LeastCommon => {
+            counts_vec.sort_unstable_by(|(value_a, count_a), (value_b, count_b)| {
+                count_a.cmp(count_b).then(value_a.cmp(value_b))
+            })
+        }
+    }
+
+    let [first, second, third, ..] = counts_vec.as_slice() else {
+        bail!("expected at least 3 distinct values");
+    };
+    Ok(first.0 as u128 * second.0 as u128 * third.0 as u128)
 }
 
 #[cfg(test)]
