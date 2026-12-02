@@ -48,8 +48,7 @@ fn main() -> Result<()> {
 
 fn run_day(day: u8, part: Part, raw: &str) -> Result<()> {
     let started = Instant::now();
-    let answer = run(day, part, raw)
-        .with_context(|| format!("day {day:02} {}", part.label()))?;
+    let answer = run(day, part, raw).with_context(|| format!("day {day:02} {}", part.label()))?;
     println!(
         "day {day:02} {} -> {answer}  ({:?})",
         part.label(),
@@ -75,7 +74,9 @@ fn parse_part(args: &[String]) -> Result<Option<Part>> {
     let Some(index) = args.iter().position(|a| a == "--part") else {
         return Ok(None);
     };
-    let value = args.get(index + 1).context("--part needs a value (1 or 2)")?;
+    let value = args
+        .get(index + 1)
+        .context("--part needs a value (1 or 2)")?;
     match value.as_str() {
         "1" => Ok(Some(Part::One)),
         "2" => Ok(Some(Part::Two)),
