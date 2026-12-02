@@ -77,4 +77,76 @@ mod tests {
         let input = Day01::parse(SAMPLE).unwrap();
         assert_eq!(Day01::part2(&input).unwrap(), 193050);
     }
+
+    #[test]
+    fn fewer_than_3_values() {
+        let input = Day01::parse("123\n123\n123\n123\n").unwrap();
+        assert!(
+            Day01::part1(&input)
+                .unwrap_err()
+                .to_string()
+                .contains("expected at least 3")
+        );
+        assert!(
+            Day01::part2(&input)
+                .unwrap_err()
+                .to_string()
+                .contains("expected at least 3")
+        )
+    }
+
+    #[test]
+    fn tied_counts() {
+        let input = Day01::parse("1\n2\n2\n2\n2\n2\n3\n3\n3\n3\n3\n4\n4\n4\n4\n4\n").unwrap();
+        assert_eq!(Day01::part1(&input).unwrap(), 24);
+        assert_eq!(Day01::part2(&input).unwrap(), 6);
+    }
+
+    #[test]
+    fn single_line() {
+        let input = Day01::parse("123").unwrap();
+        assert!(
+            Day01::part1(&input)
+                .unwrap_err()
+                .to_string()
+                .contains("expected at least 3")
+        );
+        assert!(
+            Day01::part2(&input)
+                .unwrap_err()
+                .to_string()
+                .contains("expected at least 3")
+        )
+    }
+
+    #[test]
+    fn blank_input() {
+        let input = Day01::parse("").unwrap();
+        assert!(
+            Day01::part1(&input)
+                .unwrap_err()
+                .to_string()
+                .contains("expected at least 3")
+        );
+        assert!(
+            Day01::part2(&input)
+                .unwrap_err()
+                .to_string()
+                .contains("expected at least 3")
+        )
+    }
+
+    #[test]
+    fn non_int_input() {
+        let err = Day01::parse("1\n2\nbar\n").unwrap_err();
+
+        assert!(
+            err.to_string().contains("could not parse"),
+            "unexpected error: {err}"
+        );
+        assert!(
+            err.to_string().contains("\"bar\""),
+            "error should mention the bad line: {err}"
+        );
+    }
 }
