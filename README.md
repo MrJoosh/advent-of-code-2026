@@ -45,6 +45,20 @@ cargo bench
 cargo clippy --all-targets -- -D warnings
 ```
 
+## Just shortcuts
+
+Run `just` with no arguments to list everything. Common recipes:
+
+```bash
+just fetch 1        # download inputs/day01.txt
+just run 1          # both parts
+just part 1 2       # just part 2
+just test           # full test suite
+just test-day 1     # day 01 sample tests, including ignored ones
+just lint           # clippy with warnings as errors
+just ci             # fmt check + lint + tests
+```
+
 ## Starting a day
 
 1. Paste the puzzle example into `inputs/samples/dayNN.txt`.
