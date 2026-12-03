@@ -33,7 +33,6 @@ impl Solution for Day02 {
     }
 
     fn part2(input: &Self::Input) -> Result<Self::Output> {
-        // let input = "groovyyoyo";
         let prog: Vec<&str> = input.split("").collect();
         let mut as_nums = prog
             .iter()
@@ -77,7 +76,6 @@ impl Solution for Day02 {
             })
             .collect::<Vec<&str>>()
             .join("");
-        // println!("{}", ordered);
         Day02::part1(&ordered)
     }
 }
@@ -96,7 +94,73 @@ mod tests {
 
     #[test]
     fn part2_sample() {
+        let input = Day02::parse(SAMPLE).unwrap();
+        assert_eq!(Day02::part2(&input).unwrap(), 31);
+    }
+
+    #[test]
+    fn groovy_yoyo() {
         let input = Day02::parse("groovyyoyo").unwrap();
+        assert_eq!(Day02::part1(&input).unwrap(), 37);
         assert_eq!(Day02::part2(&input).unwrap(), 55);
+    }
+
+    #[test]
+    fn single_instruction() {
+        let input = Day02::parse("g").unwrap();
+        assert_eq!(Day02::part1(&input).unwrap(), 3);
+        assert_eq!(Day02::part2(&input).unwrap(), 3);
+    }
+
+    #[test]
+    fn repeated_symbols() {
+        let input = Day02::parse("ggg").unwrap();
+        assert_eq!(Day02::part1(&input).unwrap(), 15);
+        assert_eq!(Day02::part2(&input).unwrap(), 15);
+    }
+
+    #[test]
+    fn every_symbol_once() {
+        let input = Day02::parse("oygbvr").unwrap();
+        assert_eq!(Day02::part1(&input).unwrap(), 6);
+        assert_eq!(Day02::part2(&input).unwrap(), 31);
+    }
+
+    #[test]
+    fn instruction_wrap() {
+        let input = Day02::parse("vr").unwrap();
+        assert_eq!(Day02::part1(&input).unwrap(), 6);
+        assert_eq!(Day02::part2(&input).unwrap(), 11);
+    }
+
+    #[test]
+    fn invalid_character() {
+        let err = Day02::parse("bar").unwrap_err();
+
+        assert!(
+            err.to_string().contains("invalid"),
+            "unexpected error: {err}"
+        );
+    }
+
+    #[test]
+    fn empty_input() {
+        let err = Day02::parse("").unwrap_err();
+
+        assert!(err.to_string().contains("empty"), "unexpected error: {err}");
+    }
+
+    #[test]
+    fn only_whitespace() {
+        let err = Day02::parse(" \n\t").unwrap_err();
+
+        assert!(err.to_string().contains("empty"), "unexpected error: {err}");
+    }
+
+    #[test]
+    fn wrap_around() {
+        let input = Day02::parse("r").unwrap();
+        assert_eq!(Day02::part1(&input).unwrap(), 6);
+        assert_eq!(Day02::part2(&input).unwrap(), 6);
     }
 }
