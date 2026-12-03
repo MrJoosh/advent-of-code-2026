@@ -1,83 +1,65 @@
-use anyhow::Result;
+use std::cmp::Reverse;
+
+use anyhow::{Context, Result, bail};
 
 use crate::solution::Solution;
 
-/// Day 02 scaffold. Replace the types and bodies when you start the puzzle.
+/// Day 2: Fulminating Farmland
 pub struct Day02;
+const SYMBOLS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
+const WRAP_SIZE: usize = SYMBOLS.len();
+const START: usize = 0; // Always starts on an 'r'
 
 impl Solution for Day02 {
-    type Input = String;
-    type Output = u64;
+    type Input = Vec<usize>;
+    type Output = usize;
 
     fn parse(raw: &str) -> Result<Self::Input> {
-        Ok(raw.trim().to_owned())
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            bail!("input is empty")
+        }
+        trimmed
+            .chars()
+            .map(|c| {
+                SYMBOLS
+                    .iter()
+                    .position(|&symbol| symbol == c)
+                    .with_context(|| format!("invalid symbol {c:?}"))
+            })
+            .collect()
     }
 
     fn part1(input: &Self::Input) -> Result<Self::Output> {
-        let pattern = "roygbv";
-        let mut curr: usize = 0;
-        let mut total: u64 = 0;
-        for s in input.split("") {
-            if s.is_empty() {
-                continue;
-            }
-            let new = pattern.find(s).unwrap();
-            let mut steps: i64 = new as i64 - curr as i64;
-            if new <= curr {
-                steps += 6;
-            }
-            total += steps as u64;
-            curr = new;
-        }
-        Ok(total)
+        Ok(total_movement(input))
     }
 
     fn part2(input: &Self::Input) -> Result<Self::Output> {
-        let prog: Vec<&str> = input.split("").collect();
-        let mut as_nums = prog
-            .iter()
-            .map(|x| {
-                if x == &"r" {
-                    6
-                } else if x == &"o" {
-                    1
-                } else if x == &"y" {
-                    2
-                } else if x == &"g" {
-                    3
-                } else if x == &"b" {
-                    4
-                } else if x == &"v" {
-                    5
-                } else {
-                    7
-                }
-            })
-            .collect::<Vec<i32>>();
-        as_nums.sort_unstable_by(|a, b| b.cmp(a));
-        let ordered = as_nums
-            .iter()
-            .map(|x| {
-                if x == &6 {
-                    "r"
-                } else if x == &1 {
-                    "o"
-                } else if x == &2 {
-                    "y"
-                } else if x == &3 {
-                    "g"
-                } else if x == &4 {
-                    "b"
-                } else if x == &5 {
-                    "v"
-                } else {
-                    ""
-                }
-            })
-            .collect::<Vec<&str>>()
-            .join("");
-        Day02::part1(&ordered)
+        let mut ordered = input.clone();
+        ordered.sort_unstable_by_key(|&index| Reverse(part2_rank(index)));
+        Self::part1(&ordered)
     }
+}
+
+fn total_movement(sequence: &[usize]) -> usize {
+    let mut curr: usize = START;
+    let mut total: usize = 0;
+    for &index in sequence {
+        let steps = if index <= curr {
+            WRAP_SIZE - curr + index
+        } else {
+            index - curr
+        };
+        total += steps;
+        curr = index;
+    }
+    total
+}
+
+fn part2_rank(index: usize) -> usize {
+    // This ranking funtion maked 'r' sort first when reversed, as this is the longest first step
+    // possible.
+    if index == START { WRAP_SIZE } else { index }
 }
 
 #[cfg(test)]
