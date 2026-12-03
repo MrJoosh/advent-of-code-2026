@@ -33,11 +33,11 @@ all:
 test:
     cargo test
 
-# Run one day's sample tests, including the ignored ones
+# Run one day's sample tests
 test-day day:
     #!/usr/bin/env bash
     set -euo pipefail
-    cargo test "day$(printf '%02d' "{{ day }}")" -- --ignored
+    cargo test "day$(printf '%02d' "{{ day }}")" --
 
 # Format the code
 fmt:
