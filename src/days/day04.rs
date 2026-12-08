@@ -1,4 +1,4 @@
-use anyhow::{Context, Result, bail};
+use anyhow::{Result, bail};
 
 use crate::solution::Solution;
 
@@ -13,16 +13,18 @@ impl Solution for Day04 {
     fn parse(raw: &str) -> Result<Self::Input> {
         let trimmed = raw.trim();
         if trimmed.is_empty() {
-            bail!("input is empty")
+            bail!("input is empty");
         }
-        let input_lines: Vec<_> = trimmed.lines().map(|l| l.to_owned()).collect();
+        let input_lines: Vec<_> = trimmed.lines().map(|l| l.trim().to_owned()).collect();
 
         for line in &input_lines {
+            if line.is_empty() {
+                bail!("empty line in input");
+            }
             for c in line.chars() {
-                SYMBOLS
-                    .iter()
-                    .position(|&symbol| symbol == c)
-                    .with_context(|| format!("invalid symbol {c:?}"))?;
+                if !SYMBOLS.contains(&c) {
+                    bail!("invalid symbol {c:?}");
+                }
             }
         }
         Ok(input_lines)
@@ -43,24 +45,24 @@ impl Solution for Day04 {
 }
 
 fn calculate_instructions(barcode: &str) -> usize {
-    let mut known_parts: Vec<(char, usize)> = vec![];
+    let mut known_positions: Vec<(char, usize)> = vec![];
 
     // Get a vector of all of the known values and their indices
     for (i, c) in barcode.chars().enumerate() {
         if c != '?' {
-            known_parts.push((c, i));
+            known_positions.push((c, i));
         }
     }
 
     // If there are no known parts (e.g. all ?) then pattern is 1 char
-    if known_parts.is_empty() {
+    if known_positions.is_empty() {
         return 1;
     }
 
     // Calculate the distances between each known character
     let mut distances: Vec<usize> = vec![];
-    for part in known_parts.iter() {
-        for other in known_parts.iter() {
+    for part in known_positions.iter() {
+        for other in known_positions.iter() {
             if other.0 == part.0 {
                 continue;
             };
@@ -77,12 +79,12 @@ fn calculate_instructions(barcode: &str) -> usize {
     distances.sort();
     distances.dedup();
 
-    for i in 1..barcode.len() {
-        if !distances.iter().any(|d| d % i == 0) {
-            return i;
+    for length in 1..barcode.chars().count() {
+        if !distances.iter().any(|d| d % length == 0) {
+            return length;
         }
     }
-    barcode.len()
+    barcode.chars().count()
 }
 
 #[cfg(test)]
@@ -98,10 +100,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "implement day 04 before running this"]
     fn part2_sample() {
         let input = Day04::parse(SAMPLE).unwrap();
-        assert_eq!(Day04::part2(&input).unwrap(), 0);
+        assert_eq!(Day04::part2(&input).unwrap(), 29);
     }
 
     #[test]
@@ -147,8 +148,35 @@ mod tests {
     }
 
     #[test]
+    fn empty_lines_in_input() {
+        let err = Day04::parse("rbg??\n\nrgbrgbr").unwrap_err();
+        assert!(err.to_string().contains("empty line"));
+    }
+
+    #[test]
     fn invalid_chars_in_input() {
         let err = Day04::parse("rgbrgbrgb\nrgbrgbrg@").unwrap_err();
         assert!(err.to_string().contains("invalid symbol"));
+    }
+
+    #[test]
+    fn guard_same_residue_bucket() {
+        let input = Day04::parse("r?b").unwrap();
+        assert_eq!(Day04::part1(&input).unwrap(), 3);
+        assert_eq!(Day04::part2(&input).unwrap(), 3);
+    }
+
+    #[test]
+    fn same_colour_gap_ignored() {
+        let input = Day04::parse("b?b").unwrap();
+        assert_eq!(Day04::part1(&input).unwrap(), 1);
+        assert_eq!(Day04::part2(&input).unwrap(), 1);
+    }
+
+    #[test]
+    fn same_colour_bigger_gap_ignored() {
+        let input = Day04::parse("r??r??").unwrap();
+        assert_eq!(Day04::part1(&input).unwrap(), 1);
+        assert_eq!(Day04::part2(&input).unwrap(), 1);
     }
 }
