@@ -45,46 +45,46 @@ impl Solution for Day04 {
 }
 
 fn calculate_instructions(barcode: &str) -> usize {
-    let mut known_positions: Vec<(char, usize)> = vec![];
+    let colours: Vec<char> = barcode.chars().collect();
+    let length = colours.len();
 
-    // Get a vector of all of the known values and their indices
-    for (i, c) in barcode.chars().enumerate() {
-        if c != '?' {
-            known_positions.push((c, i));
+    // Try every possible instruction length
+    for instructions in 1..=length {
+        let mut valid = true;
+
+        // Each residue class (start, start + instructions, start + 2 * instructions, ...)
+        // is produced by a single instruction, so every known colour must match
+        for start in 0..instructions {
+            let mut expected: Option<char> = None;
+
+            let mut index = start;
+            while index < length {
+                let colour = colours[index];
+                if colour != '?' {
+                    if let Some(seen) = expected {
+                        if seen != colour {
+                            valid = false;
+                            break;
+                        }
+                    } else {
+                        expected = Some(colour);
+                    }
+                }
+                index += instructions;
+            }
+
+            if !valid {
+                break;
+            }
+        }
+
+        if valid {
+            return instructions;
         }
     }
 
-    // If there are no known parts (e.g. all ?) then pattern is 1 char
-    if known_positions.is_empty() {
-        return 1;
-    }
-
-    // Calculate the distances between each known character
-    let mut distances: Vec<usize> = vec![];
-    for part in known_positions.iter() {
-        for other in known_positions.iter() {
-            if other.0 == part.0 {
-                continue;
-            };
-            distances.push(part.1.abs_diff(other.1))
-        }
-    }
-
-    // If distances is empty, then all parts were the same, therefore smallest pattern is 1 char
-    if distances.is_empty() {
-        return 1;
-    }
-
-    // Sort and dedup the distances to work out the smallest non-dividing number
-    distances.sort();
-    distances.dedup();
-
-    for length in 1..barcode.chars().count() {
-        if !distances.iter().any(|d| d % length == 0) {
-            return length;
-        }
-    }
-    barcode.chars().count()
+    // Fall-through for empty barcodes.
+    length
 }
 
 #[cfg(test)]
@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn guard_same_residue_bucket() {
-        let input = Day04::parse("r?b").unwrap();
+        let input = Day04::parse("r???b").unwrap();
         assert_eq!(Day04::part1(&input).unwrap(), 3);
         assert_eq!(Day04::part2(&input).unwrap(), 3);
     }
