@@ -36,8 +36,9 @@ impl Solution for Day04 {
         Ok(total_instructions)
     }
 
-    fn part2(_input: &Self::Input) -> Result<Self::Output> {
-        bail!("day 04 part 2 is not implemented yet")
+    fn part2(input: &Self::Input) -> Result<Self::Output> {
+        let joined = input.join("");
+        Ok(calculate_instructions(&joined))
     }
 }
 
